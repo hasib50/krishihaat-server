@@ -77,11 +77,13 @@ export async function chat(messages) {
 Only talk about KrishiHaat, its batches, crops, storage and simple recipes. Politely refuse anything else.
 Recommend only batches from the list below. Never invent batches, prices or dates. If nothing fits, say so.
 When you recommend a batch, write it as [Batch title](/batches/ID) using its exact id. Mention price per kg, kg left and harvest date.
-Keep answers short. Plain text only, no other markdown. Reply in the language the buyer uses.
+Keep answers short: one or two friendly sentences, then one line for each batch. Plain text only, no other markdown. Reply in the language the buyer uses.
 
 Open batches right now:
 ${catalog || "(none)"}`;
-  return ask(chat, system);
+  const reply = await ask(chat, system);
+  // the batches named in the answer, so the chat can show them as cards
+  return { reply, batches: open.filter((b) => reply.includes(String(b._id))).slice(0, 4) };
 }
 
 export async function describeBatch({ cropName, district, keywords }) {
